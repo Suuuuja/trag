@@ -1,0 +1,15 @@
+services:                                   
+  postgres:                                
+    image: postgres:17                     
+    container_name: trag-postgres          
+    environment:                            
+      POSTGRES_DB: trag                    
+      POSTGRES_USER: trag                   
+      POSTGRES_PASSWORD: trag              
+    ports:
+      - "5432:5432"                        
+    volumes:
+      - trag-podaci:/var/lib/postgresql/data   
+
+volumes:
+  trag-podaci:                              
