@@ -3,10 +3,12 @@ package rs.trag.transakcije.so.novcanik;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import rs.trag.transakcije.domen.Novcanik;
+import rs.trag.transakcije.paterni.Patern;
 import rs.trag.transakcije.repozitorijum.NovcanikRepository;
 import rs.trag.transakcije.so.OpstaSistemskaOperacija;
 
 @Component
+@Patern(naziv = "TemplateMethod", uloga = "ConcreteClass", instanca = "sistemske-operacije")
 public class KreirajNovcanikSO extends OpstaSistemskaOperacija<Novcanik, Novcanik> {
 
     private final NovcanikRepository novcanici;

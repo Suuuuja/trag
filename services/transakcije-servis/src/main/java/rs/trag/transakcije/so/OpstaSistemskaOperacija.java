@@ -1,7 +1,9 @@
 package rs.trag.transakcije.so;
 
 import org.springframework.transaction.support.TransactionTemplate;
+import rs.trag.transakcije.paterni.Patern;
 
+@Patern(naziv = "TemplateMethod", uloga = "AbstractClass", instanca = "sistemske-operacije")
 public abstract class OpstaSistemskaOperacija<U, R> {
 
     private final TransactionTemplate transakcija;
