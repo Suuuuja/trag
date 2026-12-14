@@ -1,0 +1,115 @@
+pattern: TemplateMethod
+version: 0.3
+model: USSMDP
+
+structure:
+  formula: BDPSS_using(Client, AbstractClass, ConcreteClass) + BDPSS_using(AbstractClass, AbstractClass, ConcreteClass)
+  roles:
+    - name: Client
+      multiplicity: any
+    - name: AbstractClass
+      multiplicity: exactly-1
+    - name: ConcreteClass
+      multiplicity: at-least-1
+  bdpss:
+    - client: Client
+      abstractServer: AbstractClass
+      concreteServer: ConcreteClass
+      relation: using
+    - client: AbstractClass
+      abstractServer: AbstractClass
+      concreteServer: ConcreteClass
+      relation: using
+
+semantics:
+  coreRequirement: Define the skeleton of an algorithm in one operation and defer variable steps to subclasses, so that steps can vary without changing the skeleton
+  requirements:
+    - id: Req_TM_1
+      text: Provide a single entry point that executes all steps in a fixed order
+      responsibility: [AbstractClass]
+    - id: Req_TM_2
+      text: Realize a variable step of the algorithm
+      responsibility: [AbstractClass, ConcreteClass]
+    - id: Req_TM_3
+      text: Provide behavior common to all variants
+      responsibility: [AbstractClass]
+  operations:
+    - id: Op_TM_Execute
+      signature: "execute(input: Input): Result"
+    - id: Op_TM_Step_k
+      signature: "step_k(input: Input): StepResult"
+      index: k = 1..m
+    - id: Op_TM_Common
+      signature: "common(...)"
+  methods:
+    - id: Meth_TM_Execute
+      text: Invoke Op_TM_Step_1..m in the order fixed by the skeleton
+    - id: Meth_TM_i_Step_k
+      text: Variant-specific realization of step k in ConcreteClass_i
+    - id: Meth_TM_Common
+      text: Shared realization used by all variants
+  bdpsm:
+    - id: BDPSM_TM_Execute
+      requirement: Req_TM_1
+      operation: Op_TM_Execute
+      methods: [Meth_TM_Execute]
+    - id: BDPSM_TM_Step_k
+      requirement: Req_TM_2
+      operation: Op_TM_Step_k
+      methods: [Meth_TM_i_Step_k]
+    - id: BDPSM_TM_Common
+      requirement: Req_TM_3
+      operation: Op_TM_Common
+      methods: [Meth_TM_Common]
+  bindings:
+    - role: Client
+      bdpsm: BDPSM_TM_Execute
+    - role: AbstractClass
+      bdpsm: BDPSM_TM_Execute
+    - role: AbstractClass
+      bdpsm: BDPSM_TM_Step_k
+    - role: ConcreteClass
+      bdpsm: BDPSM_TM_Step_k
+    - role: AbstractClass
+      bdpsm: BDPSM_TM_Common
+  executionRule: Client invokes Op_TM_Execute on AbstractClass; AbstractClass invokes Op_TM_Step_1..m in the fixed order; each step is executed by the ConcreteClass of the runtime object; ConcreteClass never alters the order of steps
+  invariants:
+    - id: INV_TM_1
+      text: The skeleton is realized only in AbstractClass and cannot be redefined by ConcreteClass
+      group: A
+    - id: INV_TM_2
+      text: Client interacts only through Op_TM_Execute, never directly through Op_TM_Step_k
+      group: A
+    - id: INV_TM_3
+      text: Adding a new ConcreteClass does not change AbstractClass or Client
+      group: A
+      scope: history
+    - id: INV_TM_4
+      text: Each requirement is realized by exactly one operation
+      group: C
+
+profile:
+  name: system-operation
+  execute: izvrsi
+  steps: [proveriPreduslove, izvrsiOperaciju, proveriPostuslove]
+  common: [zahtevaj]
+  invariants:
+    - id: INV_SO_1
+      text: Steps are invoked in the order preconditions, operation, postconditions
+      group: A
+    - id: INV_SO_2
+      text: Failure of a precondition prevents the operation
+      group: B
+    - id: INV_SO_3
+      text: A violated contract leaves no change in the database
+      group: B
+    - id: INV_SO_4
+      text: Each ConcreteClass corresponds to exactly one system operation in the model
+      group: C
+    - id: INV_SO_5
+      text: Preconditions and postconditions in code mean the same as the operation contract
+      group: C
+
+annotationRules:
+  - id: OZ-1
+    text: Every subclass of AbstractClass must be annotated as ConcreteClass of the same instance
