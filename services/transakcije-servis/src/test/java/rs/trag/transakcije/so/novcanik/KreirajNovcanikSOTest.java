@@ -17,6 +17,9 @@ import rs.trag.transakcije.so.PrekrsenUgovorException;
 @SpringBootTest
 class KreirajNovcanikSOTest {
 
+    private static final Long ANA = 1L;
+    private static final Long MARKO = 2L;
+
     @Autowired
     private KreirajNovcanikSO so;
 
@@ -30,7 +33,7 @@ class KreirajNovcanikSOTest {
 
     @Test
     void kreiraNovcanikKadaSuPodaciIspravni() {
-        Novcanik ulaz = new Novcanik("Keš", TipNovcanika.GOTOVINA, new BigDecimal("10000.00"));
+        Novcanik ulaz = new Novcanik(ANA, "Keš", TipNovcanika.GOTOVINA, new BigDecimal("10000.00"));
 
         Novcanik rezultat = so.izvrsi(ulaz);
 
@@ -40,19 +43,36 @@ class KreirajNovcanikSOTest {
 
     @Test
     void odbijaNegativnoPocetnoStanje() {
-        Novcanik ulaz = new Novcanik("Keš", TipNovcanika.GOTOVINA, new BigDecimal("-100.00"));
+        Novcanik ulaz = new Novcanik(ANA, "Keš", TipNovcanika.GOTOVINA, new BigDecimal("-100.00"));
 
         assertThrows(PrekrsenUgovorException.class, () -> so.izvrsi(ulaz));
         assertEquals(0, novcanici.count());
     }
 
     @Test
-    void odbijaDupliNaziv() {
-        so.izvrsi(new Novcanik("Keš", TipNovcanika.GOTOVINA, BigDecimal.ZERO));
+    void odbijaDupliNazivKodIstogKorisnika() {
+        so.izvrsi(new Novcanik(ANA, "Keš", TipNovcanika.GOTOVINA, BigDecimal.ZERO));
 
-        Novcanik drugi = new Novcanik("Keš", TipNovcanika.KARTICA, BigDecimal.ZERO);
+        Novcanik drugi = new Novcanik(ANA, "Keš", TipNovcanika.KARTICA, BigDecimal.ZERO);
 
         assertThrows(PrekrsenUgovorException.class, () -> so.izvrsi(drugi));
         assertEquals(1, novcanici.count());
+    }
+
+    @Test
+    void dozvoljavaIstiNazivKodRazlicitihKorisnika() {
+        so.izvrsi(new Novcanik(ANA, "Keš", TipNovcanika.GOTOVINA, BigDecimal.ZERO));
+
+        so.izvrsi(new Novcanik(MARKO, "Keš", TipNovcanika.GOTOVINA, BigDecimal.ZERO));
+
+        assertEquals(2, novcanici.count());
+    }
+
+    @Test
+    void odbijaNovcanikBezTipa() {
+        Novcanik ulaz = new Novcanik(ANA, "Keš", null, BigDecimal.ZERO);
+
+        assertThrows(PrekrsenUgovorException.class, () -> so.izvrsi(ulaz));
+        assertEquals(0, novcanici.count());
     }
 }

@@ -21,12 +21,16 @@ public class KreirajNovcanikSO extends OpstaSistemskaOperacija<Novcanik, Novcani
     @Override
     protected void proveriPreduslove(Novcanik ulaz) {
         zahtevaj(ulaz != null, "Novčanik mora biti zadat");
+        zahtevaj(ulaz.getKorisnikId() != null, "Korisnik je obavezan");
         zahtevaj(ulaz.getNaziv() != null && !ulaz.getNaziv().isBlank(),
                 "Naziv novčanika je obavezan");
+        zahtevaj(ulaz.getNaziv().length() <= Novcanik.MAKS_DUZINA_NAZIVA,
+                "Naziv može imati najviše " + Novcanik.MAKS_DUZINA_NAZIVA + " znakova");
+        zahtevaj(ulaz.getTip() != null, "Tip novčanika je obavezan");
         zahtevaj(ulaz.getStanje() != null && ulaz.getStanje().signum() >= 0,
                 "Početno stanje ne sme biti negativno");
-        zahtevaj(!novcanici.existsByNaziv(ulaz.getNaziv()),
-                "Novčanik sa tim nazivom već postoji");
+        zahtevaj(!novcanici.existsByKorisnikIdAndNaziv(ulaz.getKorisnikId(), ulaz.getNaziv()),
+                "Korisnik već ima novčanik sa tim nazivom");
     }
 
     @Override
@@ -38,6 +42,8 @@ public class KreirajNovcanikSO extends OpstaSistemskaOperacija<Novcanik, Novcani
     protected void proveriPostuslove(Novcanik ulaz, Novcanik rezultat) {
         zahtevaj(rezultat.getId() != null,
                 "Novčanik mora dobiti identifikator");
+        zahtevaj(rezultat.pripada(ulaz.getKorisnikId()),
+                "Novčanik mora pripadati korisniku koji ga je kreirao");
         zahtevaj(rezultat.getStanje().compareTo(ulaz.getStanje()) == 0,
                 "Stanje mora biti jednako početnom stanju");
     }

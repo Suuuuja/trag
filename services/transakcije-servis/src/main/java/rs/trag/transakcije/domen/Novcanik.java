@@ -8,17 +8,24 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "novcanik")
+@Table(name = "novcanik",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"korisnik_id", "naziv"}))
 public class Novcanik {
+
+    public static final int MAKS_DUZINA_NAZIVA = 50;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 50)
+    @Column(name = "korisnik_id", nullable = false)
+    private Long korisnikId;
+
+    @Column(nullable = false, length = MAKS_DUZINA_NAZIVA)
     private String naziv;
 
     @Enumerated(EnumType.STRING)
@@ -31,14 +38,28 @@ public class Novcanik {
     protected Novcanik() {
     }
 
-    public Novcanik(String naziv, TipNovcanika tip, BigDecimal stanje) {
+    public Novcanik(Long korisnikId, String naziv, TipNovcanika tip, BigDecimal stanje) {
+        this.korisnikId = korisnikId;
         this.naziv = naziv;
         this.tip = tip;
         this.stanje = stanje;
     }
 
+    public void izmeni(String noviNaziv, TipNovcanika noviTip) {
+        this.naziv = noviNaziv;
+        this.tip = noviTip;
+    }
+
+    public boolean pripada(Long korisnik) {
+        return korisnikId.equals(korisnik);
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public Long getKorisnikId() {
+        return korisnikId;
     }
 
     public String getNaziv() {
