@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testovi:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trag
+          POSTGRES_USER: trag
+          POSTGRES_PASSWORD: trag
+        ports:
+          - 5432:5432
+        options: >-                               
+          --health-cmd "pg_isready -U trag"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: services/transakcije-servis
+
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
+
+      - name: Instaliraj Javu 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Dozvoli pokretanje mvnw
+        run: chmod +x mvnw
+
+      - name: Pokreni testove
+        run: ./mvnw -B test
+
+      - name: Sačuvaj izveštaje testova
+        if: always()
+        uses: actions/upload-artifact@v4         
+        with:
+          name: izvestaji-testova
+          path: services/transakcije-servis/target/surefire-reports
