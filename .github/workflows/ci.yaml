@@ -47,7 +47,7 @@ jobs:
 
       - name: Sačuvaj izveštaje testova
         if: always()
-        uses: actions/upload-artifact@v4         
+        uses: actions/upload-artifact@v4
         with:
           name: izvestaji-testova
           path: services/transakcije-servis/target/surefire-reports
