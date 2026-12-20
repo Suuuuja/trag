@@ -5,6 +5,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import rs.trag.transakcije.domen.Novcanik;
 import rs.trag.transakcije.paterni.Patern;
 import rs.trag.transakcije.repozitorijum.NovcanikRepository;
+import rs.trag.transakcije.repozitorijum.TransakcijaRepository;
 import rs.trag.transakcije.so.OpstaSistemskaOperacija;
 
 @Component
@@ -12,10 +13,13 @@ import rs.trag.transakcije.so.OpstaSistemskaOperacija;
 public class ObrisiNovcanikSO extends OpstaSistemskaOperacija<BrisanjeNovcanika, Void> {
 
     private final NovcanikRepository novcanici;
+    private final TransakcijaRepository transakcije;
 
-    public ObrisiNovcanikSO(TransactionTemplate transakcija, NovcanikRepository novcanici) {
+    public ObrisiNovcanikSO(TransactionTemplate transakcija, NovcanikRepository novcanici,
+                            TransakcijaRepository transakcije) {
         super(transakcija);
         this.novcanici = novcanici;
+        this.transakcije = transakcije;
     }
 
     @Override
@@ -28,6 +32,8 @@ public class ObrisiNovcanikSO extends OpstaSistemskaOperacija<BrisanjeNovcanika,
         zahtevaj(postojeci.pripada(ulaz.korisnikId()), "Novčanik ne pripada korisniku");
         zahtevaj(postojeci.getStanje().signum() == 0,
                 "Novčanik koji ima novca ne može da se obriše");
+        zahtevaj(!transakcije.existsByNovcanik_Id(ulaz.novcanikId()),
+                "Novčanik koji ima transakcije ne može da se obriše");
     }
 
     @Override

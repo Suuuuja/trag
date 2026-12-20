@@ -50,6 +50,22 @@ public class Novcanik {
         this.tip = noviTip;
     }
 
+    public void primeni(VrstaTransakcije vrsta, BigDecimal iznos) {
+        if (vrsta == VrstaTransakcije.TROSAK) {
+            stanje = stanje.subtract(iznos);
+        } else {
+            stanje = stanje.add(iznos);
+        }
+    }
+
+    public void ponisti(VrstaTransakcije vrsta, BigDecimal iznos) {
+        if (vrsta == VrstaTransakcije.TROSAK) {
+            stanje = stanje.add(iznos);
+        } else {
+            stanje = stanje.subtract(iznos);
+        }
+    }
+
     public boolean pripada(Long korisnik) {
         return korisnikId.equals(korisnik);
     }

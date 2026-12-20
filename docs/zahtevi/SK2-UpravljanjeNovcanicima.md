@@ -13,6 +13,7 @@
 - 3a. Korisnik menja postojeći novčanik: unosi novi naziv ili bira drugi tip. Sistem pamti izmenu; stanje ostaje isto.
 - 3b. Korisnik briše novčanik. Sistem ga briše i uklanja iz pregleda.
   - 3b1. Novčanik ima novca. Sistem prikazuje poruku i ne briše novčanik.
+  - 3b2. U novčaniku postoje unete transakcije. Sistem prikazuje poruku i ne briše novčanik, da se ne izgubi trag novca.
 - 4a. Korisnik već ima novčanik sa tim nazivom. Sistem prikazuje poruku i ne pamti novčanik.
 - 4b. Početno stanje je negativno. Sistem prikazuje poruku i ne pamti novčanik.
 
