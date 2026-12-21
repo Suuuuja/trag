@@ -13,12 +13,12 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: trag
+          POSTGRES_DB: trag_test
           POSTGRES_USER: trag
           POSTGRES_PASSWORD: trag
         ports:
           - 5432:5432
-        options: >-                               
+        options: >-
           --health-cmd "pg_isready -U trag"
           --health-interval 5s
           --health-timeout 5s

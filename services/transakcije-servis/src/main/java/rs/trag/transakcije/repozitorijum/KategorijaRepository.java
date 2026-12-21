@@ -15,4 +15,12 @@ public interface KategorijaRepository extends JpaRepository<Kategorija, Long> {
     boolean existsByKorisnikIdAndNadkategorijaIsNullAndNaziv(Long korisnikId, String naziv);
 
     boolean existsByNadkategorija_IdAndNaziv(Long nadkategorijaId, String naziv);
+
+
+    boolean existsByKorisnikIdAndNadkategorijaIsNullAndNazivAndIdNot(Long korisnikId, String naziv, Long id);
+
+    boolean existsByNadkategorija_IdAndNazivAndIdNot(Long nadkategorijaId, String naziv, Long id);
+
+
+    boolean existsByNadkategorija_Id(Long nadkategorijaId);
 }

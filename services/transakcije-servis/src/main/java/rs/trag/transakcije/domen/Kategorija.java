@@ -55,6 +55,10 @@ public class Kategorija {
         return new Kategorija(nadkategorija.korisnikId, naziv, nadkategorija.vrsta, nadkategorija);
     }
 
+    public void preimenuj(String noviNaziv) {          // menja se samo naziv; vrsta i nadkategorija ostaju iste
+        this.naziv = noviNaziv;
+    }
+
     public boolean pripada(Long korisnik) {
         return korisnikId.equals(korisnik);
     }

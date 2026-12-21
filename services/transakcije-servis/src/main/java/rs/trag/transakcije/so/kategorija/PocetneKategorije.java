@@ -1,6 +1,9 @@
 package rs.trag.transakcije.so.kategorija;
 
 import java.util.List;
+import rs.trag.transakcije.domen.Kategorija;
+import rs.trag.transakcije.domen.VrstaTransakcije;
+import rs.trag.transakcije.repozitorijum.KategorijaRepository;
 
 final class PocetneKategorije {
 
@@ -30,11 +33,16 @@ final class PocetneKategorije {
     private PocetneKategorije() {
     }
 
-    static int ukupnoKategorija() {
-        int ukupno = PRIHODI.size();
+    static void kreirajZa(Long korisnikId, KategorijaRepository kategorije) {
         for (Grana grana : TROSKOVI) {
-            ukupno += 1 + grana.podkategorije().size();
+            Kategorija glavna = kategorije.save(
+                    Kategorija.glavna(korisnikId, grana.naziv(), VrstaTransakcije.TROSAK));
+            for (String podkategorija : grana.podkategorije()) {
+                kategorije.save(Kategorija.podkategorija(podkategorija, glavna));
+            }
         }
-        return ukupno;
+        for (String prihod : PRIHODI) {
+            kategorije.save(Kategorija.glavna(korisnikId, prihod, VrstaTransakcije.PRIHOD));
+        }
     }
 }

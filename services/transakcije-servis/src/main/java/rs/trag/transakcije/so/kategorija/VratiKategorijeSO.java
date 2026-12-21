@@ -26,14 +26,21 @@ public class VratiKategorijeSO extends OpstaSistemskaOperacija<Long, List<Katego
 
     @Override
     protected List<Kategorija> izvrsiOperaciju(Long korisnikId) {
+        if (!kategorije.existsByKorisnikId(korisnikId)) {
+            PocetneKategorije.kreirajZa(korisnikId, kategorije);
+        }
         return kategorije.findByKorisnikIdOrderByNazivAsc(korisnikId);
     }
 
     @Override
     protected void proveriPostuslove(Long korisnikId, List<Kategorija> rezultat) {
+        zahtevaj(!rezultat.isEmpty(), "Korisnik mora imati bar početni skup kategorija");
         zahtevaj(rezultat.stream().allMatch(k -> k.pripada(korisnikId)),
                 "Sve vraćene kategorije moraju pripadati korisniku");
         zahtevaj(rezultat.size() == kategorije.countByKorisnikId(korisnikId),
                 "Moraju biti vraćene sve kategorije korisnika");
+        zahtevaj(rezultat.stream().allMatch(k -> k.getNadkategorija() == null
+                        || k.getVrsta() == k.getNadkategorija().getVrsta()),
+                "Svaka podkategorija mora biti iste vrste kao nadkategorija");
     }
 }
