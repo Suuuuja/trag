@@ -8,6 +8,8 @@ import rs.trag.transakcije.domen.Kategorija;
 import rs.trag.transakcije.domen.Novcanik;
 import rs.trag.transakcije.domen.Transakcija;
 import rs.trag.transakcije.domen.VrstaTransakcije;
+import rs.trag.transakcije.obavestenja.DogadjajTransakcije;
+import rs.trag.transakcije.obavestenja.ObjavljivacTransakcija;
 import rs.trag.transakcije.paterni.Patern;
 import rs.trag.transakcije.repozitorijum.KategorijaRepository;
 import rs.trag.transakcije.repozitorijum.NovcanikRepository;
@@ -21,13 +23,16 @@ public class UnesiTransakcijuSO extends OpstaSistemskaOperacija<NovaTransakcija,
     private final TransakcijaRepository transakcije;
     private final NovcanikRepository novcanici;
     private final KategorijaRepository kategorije;
+    private final ObjavljivacTransakcija objavljivac;
 
     public UnesiTransakcijuSO(TransactionTemplate transakcija, TransakcijaRepository transakcije,
-                              NovcanikRepository novcanici, KategorijaRepository kategorije) {
+                              NovcanikRepository novcanici, KategorijaRepository kategorije,
+                              ObjavljivacTransakcija objavljivac) {
         super(transakcija);
         this.transakcije = transakcije;
         this.novcanici = novcanici;
         this.kategorije = kategorije;
+        this.objavljivac = objavljivac;
     }
 
     @Override
@@ -64,6 +69,7 @@ public class UnesiTransakcijuSO extends OpstaSistemskaOperacija<NovaTransakcija,
         novcanici.save(novcanik);
         Transakcija sacuvana = transakcije.save(new Transakcija(ulaz.korisnikId(), ulaz.vrsta(), ulaz.iznos(),
                 ulaz.datum(), ulaz.opis(), novcanik, kategorija));
+        objavljivac.objavi(DogadjajTransakcije.uneta(sacuvana));
         return new UnosTransakcije(sacuvana, stanjePre, novcanik.getStanje());
     }
 

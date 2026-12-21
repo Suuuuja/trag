@@ -5,6 +5,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import rs.trag.transakcije.domen.Kategorija;
 import rs.trag.transakcije.paterni.Patern;
 import rs.trag.transakcije.repozitorijum.KategorijaRepository;
+import rs.trag.transakcije.repozitorijum.KovertaRepository;
 import rs.trag.transakcije.repozitorijum.TransakcijaRepository;
 import rs.trag.transakcije.so.OpstaSistemskaOperacija;
 
@@ -14,12 +15,14 @@ public class ObrisiKategorijuSO extends OpstaSistemskaOperacija<BrisanjeKategori
 
     private final KategorijaRepository kategorije;
     private final TransakcijaRepository transakcije;
+    private final KovertaRepository koverte;
 
     public ObrisiKategorijuSO(TransactionTemplate transakcija, KategorijaRepository kategorije,
-                              TransakcijaRepository transakcije) {
+                              TransakcijaRepository transakcije, KovertaRepository koverte) {
         super(transakcija);
         this.kategorije = kategorije;
         this.transakcije = transakcije;
+        this.koverte = koverte;
     }
 
     @Override
@@ -38,6 +41,7 @@ public class ObrisiKategorijuSO extends OpstaSistemskaOperacija<BrisanjeKategori
 
     @Override
     protected Void izvrsiOperaciju(BrisanjeKategorije ulaz) {
+        koverte.findByKategorija_Id(ulaz.kategorijaId()).ifPresent(koverte::delete);
         kategorije.deleteById(ulaz.kategorijaId());
         return null;
     }
@@ -45,5 +49,6 @@ public class ObrisiKategorijuSO extends OpstaSistemskaOperacija<BrisanjeKategori
     @Override
     protected void proveriPostuslove(BrisanjeKategorije ulaz, Void rezultat) {
         zahtevaj(!kategorije.existsById(ulaz.kategorijaId()), "Kategorija više ne sme postojati");
+        zahtevaj(!koverte.existsByKategorija_Id(ulaz.kategorijaId()), "Koverta kategorije više ne sme postojati");
     }
 }

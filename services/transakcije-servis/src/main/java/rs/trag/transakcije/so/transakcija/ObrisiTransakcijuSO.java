@@ -6,6 +6,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import rs.trag.transakcije.domen.Novcanik;
 import rs.trag.transakcije.domen.Transakcija;
 import rs.trag.transakcije.domen.VrstaTransakcije;
+import rs.trag.transakcije.obavestenja.DogadjajTransakcije;
+import rs.trag.transakcije.obavestenja.ObjavljivacTransakcija;
 import rs.trag.transakcije.paterni.Patern;
 import rs.trag.transakcije.repozitorijum.NovcanikRepository;
 import rs.trag.transakcije.repozitorijum.TransakcijaRepository;
@@ -17,12 +19,14 @@ public class ObrisiTransakcijuSO extends OpstaSistemskaOperacija<BrisanjeTransak
 
     private final TransakcijaRepository transakcije;
     private final NovcanikRepository novcanici;
+    private final ObjavljivacTransakcija objavljivac;
 
     public ObrisiTransakcijuSO(TransactionTemplate transakcija, TransakcijaRepository transakcije,
-                               NovcanikRepository novcanici) {
+                               NovcanikRepository novcanici, ObjavljivacTransakcija objavljivac) {
         super(transakcija);
         this.transakcije = transakcije;
         this.novcanici = novcanici;
+        this.objavljivac = objavljivac;
     }
 
     @Override
@@ -47,6 +51,7 @@ public class ObrisiTransakcijuSO extends OpstaSistemskaOperacija<BrisanjeTransak
         novcanik.ponisti(transakcija.getVrsta(), transakcija.getIznos());
         novcanici.save(novcanik);
         transakcije.delete(transakcija);
+        objavljivac.objavi(DogadjajTransakcije.obrisana(transakcija));
         return new PonistenaTransakcija(transakcija.getId(), transakcija.getVrsta(), transakcija.getIznos(),
                 stanjePre, novcanik.getStanje());
     }
